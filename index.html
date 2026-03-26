@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auditoría Puntos de Venta</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f0f4f8; min-height: 100vh; }
+  .header { background: linear-gradient(135deg, #1e3a5f, #2d6a9f); color: #fff; padding: 20px 24px; }
+  .header h1 { font-size: 20px; font-weight: 700; }
+  .header p { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+  .container { max-width: 700px; margin: 24px auto; padding: 0 16px 40px; }
+  .card { background: #fff; border-radius: 14px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .card h2 { font-size: 15px; font-weight: 700; color: #1e293b; margin-bottom: 16px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 6px; }
+  select, input[type=text], textarea { width: 100%; padding: 10px 12px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 14px; color: #1e293b; background: #fff; outline: none; }
+  textarea { resize: vertical; min-height: 90px; font-family: inherit; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field { margin-bottom: 16px; }
+  .upload-area { border: 2px dashed #cbd5e1; border-radius: 10px; padding: 28px 16px; text-align: center; cursor: pointer; background: #f8fafc; }
+  .upload-area .icon { font-size: 36px; }
+  .upload-area p { margin-top: 8px; font-size: 13px; color: #64748b; font-weight: 600; }
+  .upload-area span { font-size: 12px; color: #94a3b8; }
+  input[type=file] { display: none; }
+  .preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; margin-top: 12px; }
+  .preview-item { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #f1f5f9; }
+  .preview-item img { width: 100%; height: 100%; object-fit: cover; }
+  .preview-item .remove { position: absolute; top: 3px; right: 3px; background: rgba(0,0,0,0.6); color: #fff; border: none; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; font-size: 12px; }
+  .preview-count { font-size: 12px; color: #64748b; margin-top: 6px; text-align: right; }
+  .submit-btn { width: 100%; padding: 14px; background: #16a34a; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .submit-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+  .success { display: none; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 24px; text-align: center; }
+  .success h3 { color: #166534; font-size: 18px; margin: 12px 0 6px; }
+  .success p { color: #16a34a; font-size: 14px; }
+  .success .detail { background: #dcfce7; border-radius: 8px; padding: 12px 16px; margin-top: 14px; text-align: left; font-size: 13px; color: #166534; line-height: 1.8; }
+  .new-btn { margin-top: 16px; padding: 10px 24px; background: #2d6a9f; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .badge-wm { background: #dbeafe; color: #1e40af; }
+  .badge-mxm { background: #fce7f3; color: #9d174d; }
+  .badge-auto { background: #d1fae5; color: #065f46; }
+  .week-info { background: #eff6ff; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #1d4ed8; margin-top: 8px; display: none; }
+  .section-divider { border: none; border-top: 1.5px dashed #e2e8f0; margin: 8px 0 16px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>📦 Auditoría Puntos de Venta</h1>
+  <p>Reporte semanal de exhibición de productos</p>
+</div>
+<div class="container">
+  <div id="form-view">
+    <div class="card">
+      <h2>👤 Identificación</h2>
+      <div class="row">
+        <div class="field">
+          <label>Nombre del promotor *</label>
+          <input type="text" id="promotor" placeholder="Tu nombre completo" />
+        </div>
+        <div class="field">
+          <label>Tienda *</label>
+          <select id="tienda" onchange="updateBadge()">
+            <option value="">— Selecciona la tienda —</option>
+            <optgroup label="WM">
+              <option>WM SANTA ANA</option><option>WM SAN SEBASTIAN</option><option>WM HEREDIA</option>
+              <option>WM CURRIDABAT</option><option>WM GUADALUPE</option><option>WM CARTAGO</option>
+              <option>WM ESCAZU</option><option>WM ALAJUELA</option><option>WM TIBAS</option>
+              <option>WM DESAMPARADOS</option><option>WM LA LIMA</option><option>WM LIBERIA</option>
+              <option>WM CIUDAD QUESADA</option><option>WM PEREZ ZELEDON</option><option>WM HEREDIA ESTE</option>
+            </optgroup>
+            <optgroup label="MXM">
+              <option>MXM LIBERIA</option><option>MXM DESAMPARADOS</option><option>MXM LA GRANJA</option>
+              <option>MXM ESCAZU</option><option>MXM SAN GERARDO</option><option>MXM TIBAS</option>
+              <option>MXM CARTAGO</option><option>MXM ALAJUELA</option><option>MXM SABANILLA</option>
+              <option>MXM CORONADO</option><option>MXM PLAZA AMERICA</option><option>MXM HEREDIA</option>
+              <option>MXM SAN PABLO</option><option>MXM GUAPILES</option><option>MXM LIMON</option>
+              <option>MXM JACO</option><option>MXM ALAJUELA CENTRO</option><option>MXM SABANA</option>
+              <option>MXM PASEO DE LAS FLORES</option><option>MXM ROHRMOSER</option><option>MXM SANTO DOMINGO</option>
+              <option>MXM SANTA ANA</option><option>MXM BELEN</option><option>MXM SAN ANTONIO DESAMPARA</option>
+              <option>MXM TRES RIOS CARTAGO</option><option>MXM LINCOLN</option><option>MXM GUACHIPELIN</option>
+              <option>MXM HEREDIA SUR</option><option>MXM CIUDAD COLON</option><option>MXM SAN JOAQUIN</option>
+              <option>MXM SAN RAMON</option><option>MXM BARRIO SAN JOSE</option><option>MXM SAN PABLO NORTE</option>
+              <option>MXM SAN ISIDRO</option><option>MXM HACIENDA VIEJA</option><option>MXM GRECIA</option>
+              <option>MXM TEJAR</option><option>MXM GUAYABOS</option>
+            </optgroup>
+            <optgroup label="AUTO MERCADO">
+              <option>A01 AUTO MERCADO CENTRO</option><option>A02 AUTO MERCADO YOSES</option>
+              <option>A03 AUTO MERCADO PLAZA DEL SOL</option><option>A04 AUTO MERCADO PLAZA MAYOR</option>
+              <option>A05 AUTO MERCADO MULTIPLAZA</option><option>A06 AUTO MERCADO MORAVIA</option>
+              <option>A07 AUTO MERCADO HEREDIA</option><option>A08 AUTO MERCADO SANTA ANA</option>
+              <option>A09 AUTO MERCADO ESCAZU</option><option>A10 AUTO MERCADO HERRADURA</option>
+              <option>A11 AUTO MERCADO TAMARINDO</option><option>A12 AUTO MERCADO COCO</option>
+              <option>A13 AUTO MERCADO ALAJUELA</option><option>A14 AUTO MERCADO TRES RIO</option>
+              <option>A15 AUTO MERCADO GUACHIPELIN</option><option>A16 AUTO MERCADO GUACIMA</option>
+              <option>A17 AUTO MERCADO SAN FRANCISCO HEREDIA</option><option>A18 AUTO MERCADO PLAZA BRATSI</option>
+              <option>A19 AUTO MERCADO RIO ORO</option><option>A20 AUTO MERCADO SANTO DOMINGO</option>
+              <option>A21 AUTO MERCADO GUADALUPE</option><option>A22 AUTO MERCADO GUAYABOS</option>
+              <option>A23 AUTO MERCADO CARTAGO</option><option>A24 AUTO MERCADO BELEN</option>
+            </optgroup>
+          </select>
+          <div id="tienda-badge" style="margin-top:6px;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>📅 Periodo</h2>
+      <div class="row">
+        <div class="field">
+          <label>Mes *</label>
+          <select id="mes" onchange="updateSemanas()">
+            <option value="">— Selecciona el mes —</option>
+            <option>Enero</option><option>Febrero</option><option>Marzo</option><option>Abril</option>
+            <option>Mayo</option><option>Junio</option><option>Julio</option><option>Agosto</option>
+            <option>Septiembre</option><option>Octubre</option><option>Noviembre</option><option>Diciembre</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Semana *</label>
+          <select id="semana" disabled><option value="">— Selecciona el mes primero —</option></select>
+        </div>
+      </div>
+      <div class="week-info" id="week-info"></div>
+    </div>
+    <div class="card">
+      <h2>📸 Fotos del anaquel — Envío 1</h2>
+      <div class="upload-area" onclick="document.getElementById('fotos1').click()">
+        <div class="icon">🖼️</div>
+        <p>Toca para subir fotos</p>
+        <span>Puedes seleccionar varias a la vez</span>
+        <input type="file" id="fotos1" accept="image/*" multiple onchange="handleFiles(this,'preview1','count1')" />
+      </div>
+      <div class="preview-grid" id="preview1"></div>
+      <div class="preview-count" id="count1"></div>
+      <hr class="section-divider">
+      <div class="field">
+        <label>💬 Comentarios del Envío 1</label>
+        <textarea id="comentario1" placeholder="Ej: Torta Vegano solo 1 unidad. Mantequilla sin stock..."></textarea>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer;">
+        <input type="checkbox" id="reporte0-1" style="width:16px;height:16px;" />
+        <span style="font-size:13px;color:#475569;">Reporte 0 (sin productos exhibidos)</span>
+      </label>
+    </div>
+    <div class="card">
+      <h2>📸 Fotos del anaquel — Envío 2 <span style="font-size:12px;font-weight:400;color:#94a3b8;">(opcional)</span></h2>
+      <div class="upload-area" onclick="document.getElementById('fotos2').click()">
+        <div class="icon">🖼️</div>
+        <p>Toca para subir fotos adicionales</p>
+        <span>Para complementar el Envío 1</span>
+        <input type="file" id="fotos2" accept="image/*" multiple onchange="handleFiles(this,'preview2','count2')" />
+      </div>
+      <div class="preview-grid" id="preview2"></div>
+      <div class="preview-count" id="count2"></div>
+      <hr class="section-divider">
+      <div class="field" style="margin-top:8px;">
+        <label>💬 Comentarios del Envío 2</label>
+        <textarea id="comentario2" placeholder="Comentarios adicionales, mermas, faltantes..."></textarea>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer;">
+        <input type="checkbox" id="reporte0-2" style="width:16px;height:16px;" />
+        <span style="font-size:13px;color:#475569;">Reporte 0 (sin productos exhibidos)</span>
+      </label>
+    </div>
+    <div class="card">
+      <h2>⚠️ Novedades de la visita</h2>
+      <div class="field"><label>Mermas detectadas</label><textarea id="mermas" placeholder="Ej: 3 unidades caducadas..." style="min-height:70px;"></textarea></div>
+      <div class="field"><label>Faltantes de inventario</label><textarea id="faltantes" placeholder="Ej: Torta Vegano 8U sin stock..." style="min-height:70px;"></textarea></div>
+      <div class="field"><label>Otras observaciones</label><textarea id="observaciones" placeholder="Cualquier novedad relevante..." style="min-height:70px;"></textarea></div>
+    </div>
+    <button class="submit-btn" onclick="submitForm()" id="submit-btn">✅ Enviar Reporte</button>
+  </div>
+  <div class="success" id="success-view">
+    <div style="font-size:48px;">✅</div>
+    <h3>¡Reporte enviado con éxito!</h3>
+    <p>Tu reporte fue registrado correctamente.</p>
+    <div class="detail" id="success-detail"></div>
+    <button class="new-btn" onclick="resetForm()">+ Nuevo reporte</button>
+  </div>
+</div>
+<script>
+const SEMANAS={Enero:5,Febrero:4,Marzo:4,Abril:5,Mayo:4,Junio:4,Julio:5,Agosto:4,Septiembre:5,Octubre:4,Noviembre:4,Diciembre:5};
+const FECHAS={Enero:[["30 Dic-5 Ene"],["6-12 Ene"],["13-19 Ene"],["20-26 Ene"],["27 Ene-2 Feb"]],Febrero:[["3-9 Feb"],["10-16 Feb"],["17-23 Feb"],["24 Feb-2 Mar"]],Marzo:[["3-9 Mar"],["10-16 Mar"],["17-23 Mar"],["24-30 Mar"]],Abril:[["31 Mar-6 Abr"],["7-13 Abr"],["14-20 Abr"],["21-27 Abr"],["28 Abr-4 May"]],Mayo:[["5-11 May"],["12-18 May"],["19-25 May"],["26 May-1 Jun"]],Junio:[["2-8 Jun"],["9-15 Jun"],["16-22 Jun"],["23-29 Jun"]],Julio:[["30 Jun-6 Jul"],["7-13 Jul"],["14-20 Jul"],["21-27 Jul"],["28 Jul-3 Ago"]],Agosto:[["4-10 Ago"],["11-17 Ago"],["18-24 Ago"],["25-31 Ago"]],Septiembre:[["1-7 Sep"],["8-14 Sep"],["15-21 Sep"],["22-28 Sep"],["29 Sep-5 Oct"]],Octubre:[["6-12 Oct"],["13-19 Oct"],["20-26 Oct"],["27 Oct-2 Nov"]],Noviembre:[["3-9 Nov"],["10-16 Nov"],["17-23 Nov"],["24-30 Nov"]],Diciembre:[["1-7 Dic"],["8-14 Dic"],["15-21 Dic"],["22-28 Dic"],["29 Dic-4 Ene"]]};
+function updateSemanas(){const m=document.getElementById('mes').value,s=document.getElementById('semana'),i=document.getElementById('week-info');s.innerHTML='<option value="">— Selecciona la semana —</option>';if(!m){s.disabled=true;i.style.display='none';return;}s.disabled=false;for(let n=1;n<=SEMANAS[m];n++){const f=FECHAS[m][n-1]?.[0]||'';const o=document.createElement('option');o.value='Semana '+n;o.textContent='Semana '+n+' ('+f+')';s.appendChild(o);}s.onchange=()=>{const v=s.value;if(v){const idx=parseInt(v.replace('Semana ',''))-1;const f=FECHAS[m][idx]?.[0]||'';i.style.display='block';i.innerHTML='📅 <strong>'+v+' de '+m+'</strong> — '+f;}else i.style.display='none';};}
+function updateBadge(){const t=document.getElementById('tienda').value,b=document.getElementById('tienda-badge');if(!t){b.innerHTML='';return;}let c='',l='';if(t.startsWith('WM')){c='badge-wm';l='WM';}else if(t.startsWith('MXM')){c='badge-mxm';l='MXM';}else{c='badge-auto';l='AUTO MERCADO';}b.innerHTML='<span class="badge '+c+'">'+l+'</span>';}
+const FL={preview1:[],preview2:[]};
+function handleFiles(input,pid,cid){Array.from(input.files).forEach(f=>FL[pid].push(f));renderPreviews(pid,cid);}
+function renderPreviews(pid,cid){const g=document.getElementById(pid),c=document.getElementById(cid),files=FL[pid];g.innerHTML='';files.forEach((f,i)=>{const u=URL.createObjectURL(f);const d=document.createElement('div');d.className='preview-item';d.innerHTML='<img src="'+u+'"><button class="remove" onclick="removeFile(''+pid+'',''+cid+'','+i+')">×</button>';g.appendChild(d);});c.textContent=files.length?files.length+' foto(s) seleccionada(s)':'';}
+function removeFile(pid,cid,idx){FL[pid].splice(idx,1);renderPreviews(pid,cid);}
+function submitForm(){const p=document.getElementById('promotor').value.trim(),t=document.getElementById('tienda').value,m=document.getElementById('mes').value,s=document.getElementById('semana').value;if(!p||!t||!m||!s){alert('Completa: Nombre, Tienda, Mes y Semana.');return;}if(FL.preview1.length===0){alert('Sube al menos una foto en Envío 1.');return;}const btn=document.getElementById('submit-btn');btn.disabled=true;btn.textContent='⏳ Enviando...';setTimeout(()=>{const total=FL.preview1.length+FL.preview2.length;const r0=document.getElementById('reporte0-1').checked||document.getElementById('reporte0-2').checked;const mermas=document.getElementById('mermas').value.trim();const faltantes=document.getElementById('faltantes').value.trim();const c1=document.getElementById('comentario1').value.trim();const c2=document.getElementById('comentario2').value.trim();let d='<strong>Promotor:</strong> '+p+'<br><strong>Tienda:</strong> '+t+'<br><strong>Periodo:</strong> '+s+' de '+m+' 2026<br><strong>Fotos:</strong> '+total;if(r0)d+='<br><strong>⚠️ Reporte 0 marcado</strong>';if(mermas)d+='<br><strong>Mermas:</strong> '+mermas;if(faltantes)d+='<br><strong>Faltantes:</strong> '+faltantes;if(c1)d+='<br><strong>Comentario 1:</strong> '+c1;if(c2)d+='<br><strong>Comentario 2:</strong> '+c2;document.getElementById('success-detail').innerHTML=d;document.getElementById('form-view').style.display='none';document.getElementById('success-view').style.display='block';},1200);}
+function resetForm(){document.getElementById('form-view').style.display='block';document.getElementById('success-view').style.display='none';['promotor','comentario1','comentario2','mermas','faltantes','observaciones'].forEach(id=>document.getElementById(id).value='');document.getElementById('tienda').value='';document.getElementById('mes').value='';document.getElementById('semana').innerHTML='<option>— Selecciona el mes primero —</option>';document.getElementById('semana').disabled=true;document.getElementById('week-info').style.display='none';document.getElementById('tienda-badge').innerHTML='';document.getElementById('reporte0-1').checked=false;document.getElementById('reporte0-2').checked=false;FL.preview1=[];FL.preview2=[];['preview1','preview2','count1','count2'].forEach(id=>document.getElementById(id).innerHTML='');const btn=document.getElementById('submit-btn');btn.disabled=false;btn.textContent='✅ Enviar Reporte';}
+</script>
+</body>
+</html>
